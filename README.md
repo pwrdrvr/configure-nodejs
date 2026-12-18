@@ -229,7 +229,7 @@ By the time `Test` ran the cache was already written. If `Test` had failed, the 
 | `package-manager` | `""` | Optional override for `npm`, `pnpm`, or `yarn`; by default the action follows the package manager inferred from `package.json` and the lockfile present |
 | `working-directory` | `"."` | Repository-relative directory containing `package.json` and the lockfile |
 | `cache-key-suffix` | `""` | Optional suffix appended to the dependency cache key when you want to namespace cache entries |
-| `dependency-cache` | `"default"` | Set `node-modules` to opt into completed pnpm trees with an exact package-manager pin |
+| `dependency-cache` | `"default"` | Set `none` to skip dependency cache transfers or `node-modules` to opt into completed pnpm trees with an exact package-manager pin |
 | `cache-mode` | `"auto"` | Required `populate` or `restore` for completed trees; default manager caches use `auto` |
 | `cache-inputs` | `""` | Additional installation input files, one path per line, relative to `working-directory` |
 | `cache-corepack` | `"true"` | Cache pinned pnpm/Yarn executables. Set to `"false"` to disable the separate Corepack cache. Caller-supplied `COREPACK_HOME` is preserved and left caller-managed |
@@ -258,6 +258,12 @@ Set `cache-corepack: "false"` to disable this cache without changing package-man
 
 Unpinned versions, ranges, and URL selectors do not use this separate cache. A `lookup-only` dependency cache hit skips Corepack setup and restore as before. The existing `cache-hit` output and cache restore/save timing outputs describe the dependency cache; Corepack cache transfer time is included only in the total duration.
 
+
+### Skip dependency transfers
+
+Set `dependency-cache: none` when downloading and extracting the archive costs more than installing dependencies. This skips dependency lookup, restore, and save. It still runs the normal install with lifecycle scripts and keeps the workspace-local pnpm store. The action adds no cleanup step. The package manager still performs its usual cleanup. For example, `npm ci` removes existing `node_modules` contents before installing. The separate Corepack cache remains enabled by default. With `cache-electron: "true"`, lifecycle download paths are still configured but are not archived.
+
+Both dependency transfer durations are zero and `cache-hit` is empty. Leave `lookup-only` off, `cache-mode` at `auto`, and `persistent-store-dir` unset. Bypassing the archive increases registry traffic on fresh runners.
 
 ### Completed pnpm trees (opt-in)
 

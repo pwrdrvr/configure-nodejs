@@ -46,7 +46,7 @@ export function validatePersistentStoreMode({
   packageManagerVersion = '',
 }) {
   if (dependencyCache !== 'default') {
-    throw new Error('persistent-store-dir cannot be combined with dependency-cache: node-modules.');
+    throw new Error(`persistent-store-dir cannot be combined with dependency-cache: ${dependencyCache}.`);
   }
   if (lookupOnly !== 'false') {
     throw new Error('persistent-store-dir cannot be combined with lookup-only.');

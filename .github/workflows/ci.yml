@@ -325,6 +325,33 @@ jobs:
               fs.existsSync(path.join(process.env.electron_config_cache, 'electron-runtime.marker')),
             );
 
+  skip-dependency-cache:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./
+        id: install
+        env:
+          LIFECYCLE_LOG: ${{ runner.temp }}/lifecycle.log
+        with:
+          node-version: 24
+          working-directory: fixtures/pnpm12-basic
+          dependency-cache: none
+          cache-electron: "true"
+      - name: Verify a normal install without dependency transfers
+        working-directory: fixtures/pnpm12-basic
+        env:
+          HIT: ${{ steps.install.outputs.cache-hit }}
+          RESTORE: ${{ steps.install.outputs.cache-restore-duration-ms }}
+          SAVE: ${{ steps.install.outputs.cache-save-duration-ms }}
+        run: |
+          test -z "$HIT"
+          test "$RESTORE" = 0
+          test "$SAVE" = 0
+          test "$(cat "$RUNNER_TEMP/lifecycle.log")" = postinstall
+          test -d "$PNPM_CONFIG_STORE_DIR"
+          pnpm run check
+
   fixture:
     name: Fixture (${{ matrix.os }}, ${{ matrix.package-manager }})
     needs: unit

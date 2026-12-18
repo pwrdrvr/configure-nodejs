@@ -73,6 +73,7 @@ test('persistent mode rejects completed trees, lookup-only, other managers, and 
   validatePersistentStoreMode({ ...ok, packageManagerVersion: '10.33.0+sha512.abc123' });
   for (const [change, message] of [
     [{ dependencyCache: 'node-modules' }, /node-modules/],
+    [{ dependencyCache: 'none' }, /none/],
     [{ lookupOnly: 'true' }, /lookup-only/],
     [{ packageManager: 'npm' }, /pnpm only/],
     [{ packageManager: 'yarn' }, /pnpm only/],
