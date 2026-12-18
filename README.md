@@ -261,7 +261,7 @@ Unpinned versions, ranges, and URL selectors do not use this separate cache. A `
 
 ### Skip dependency transfers
 
-Set `dependency-cache: none` when downloading and extracting the archive costs more than installing dependencies. This skips dependency lookup, restore, and save. It still runs the normal install with lifecycle scripts and keeps the workspace-local pnpm store. Existing local files are left in place. The separate Corepack cache remains enabled by default. With `cache-electron: "true"`, lifecycle download paths are still configured but are not archived.
+Set `dependency-cache: none` when downloading and extracting the archive costs more than installing dependencies. This skips dependency lookup, restore, and save. It still runs the normal install with lifecycle scripts and keeps the workspace-local pnpm store. The action adds no cleanup step. The package manager still performs its usual cleanup. For example, `npm ci` removes existing `node_modules` contents before installing. The separate Corepack cache remains enabled by default. With `cache-electron: "true"`, lifecycle download paths are still configured but are not archived.
 
 Both dependency transfer durations are zero and `cache-hit` is empty. Leave `lookup-only` off, `cache-mode` at `auto`, and `persistent-store-dir` unset. Bypassing the archive increases registry traffic on fresh runners.
 
