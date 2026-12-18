@@ -15,7 +15,7 @@ inputs:
     description: "Optional suffix appended to the dependency cache key for namespacing"
     default: ""
   dependency-cache:
-    description: "Default manager cache, or opt-in completed pnpm node-modules tree"
+    description: "Use default manager caching, none to skip dependency transfers, or node-modules for completed pnpm trees"
     default: "default"
   cache-mode:
     description: "Completed-tree mode: populate (probe/install/save) or restore (exact restore, never install)"
@@ -445,11 +445,13 @@ runs:
           core.setOutput('absoluteElectronCachePath', result.absoluteElectronCachePath);
           core.setOutput('nodeMajor', nodeVersion.nodeMajor);
           core.setOutput('nodeCacheKeySegment', nodeVersion.nodeCacheKeySegment);
-          core.setOutput('cacheRestoreStartedAt', Date.now());
+          if (process.env.CONFIGURE_NODEJS_DEPENDENCY_CACHE !== 'none') {
+            core.setOutput('cacheRestoreStartedAt', Date.now());
+          }
 
     - name: Restore dependencies from cache
       id: cache-dependencies
-      if: steps.persistent-store.outputs.warm != 'true'
+      if: inputs.dependency-cache != 'none' && steps.persistent-store.outputs.warm != 'true'
       uses: actions/cache/restore@v5
       with:
         path: ${{ steps.resolve-dependency-cache-paths.outputs.cachePaths }}
@@ -480,7 +482,7 @@ runs:
             process.env.CONFIGURE_NODEJS_CACHE_RESTORE_STARTED_AT,
             10,
           );
-          core.setOutput('cacheRestoreDurationMs', now - startedAt);
+          core.setOutput('cacheRestoreDurationMs', startedAt > 0 ? now - startedAt : 0);
           core.setOutput('setupNodeStartedAt', now);
 
     - name: Setup Node.js
@@ -841,7 +843,7 @@ runs:
 
     - name: Detect cacheable dependency paths
       id: detect-cache-paths
-      if: steps.persistent-store.outputs.warm != 'true' && steps.cache-dependencies.outputs.cache-hit != 'true' && inputs.cache-mode != 'restore'
+      if: inputs.dependency-cache != 'none' && steps.persistent-store.outputs.warm != 'true' && steps.cache-dependencies.outputs.cache-hit != 'true' && inputs.cache-mode != 'restore'
       uses: actions/github-script@v8
       env:
         CONFIGURE_NODEJS_DEPENDENCY_CACHE: ${{ inputs.dependency-cache }}
@@ -891,7 +893,7 @@ runs:
 
     - name: Save dependencies to cache
       id: save-dependencies
-      if: steps.persistent-store.outputs.warm != 'true' && steps.cache-dependencies.outputs.cache-hit != 'true' && inputs.cache-mode != 'restore' && steps.detect-cache-paths.outputs.exists == 'true'
+      if: inputs.dependency-cache != 'none' && steps.persistent-store.outputs.warm != 'true' && steps.cache-dependencies.outputs.cache-hit != 'true' && inputs.cache-mode != 'restore' && steps.detect-cache-paths.outputs.exists == 'true'
       uses: actions/cache/save@v5
       with:
         path: ${{ steps.resolve-dependency-cache-paths.outputs.cachePaths }}

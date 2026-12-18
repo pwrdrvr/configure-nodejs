@@ -125,3 +125,10 @@ test('cold population removes existing trees and stale metadata before installin
   for (const name of ['node_modules', 'packages/app/node_modules', '.pnpm-store', METADATA_PATH]) assert.equal(fs.existsSync(path.join(cwd, name)), false);
   assert.equal(fs.existsSync(path.join(cwd, 'pnpm-lock.yaml')), true);
 });
+
+test('disabled dependency caching cannot probe or consume a completed tree', () => {
+  validateCacheMode({ dependencyCache: 'none' });
+  for (const options of [{ lookupOnly: 'true' }, { cacheMode: 'populate' }, { cacheMode: 'restore' }]) {
+    assert.throws(() => validateCacheMode({ dependencyCache: 'none', ...options }));
+  }
+});

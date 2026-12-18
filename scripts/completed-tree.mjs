@@ -8,10 +8,13 @@ export const METADATA_PATH = '.cache/configure-nodejs/completed-tree.json';
 export const EXACT_PNPM_PIN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+sha\d+\.[0-9a-f]+)?$/;
 
 export function validateCacheMode({ dependencyCache = 'default', cacheMode = 'auto', lookupOnly = 'false', packageManager, packageManagerVersion }) {
-  if (!['default', 'node-modules'].includes(dependencyCache)) {
-    throw new Error('dependency-cache must be default or node-modules.');
+  if (!['default', 'none', 'node-modules'].includes(dependencyCache)) {
+    throw new Error('dependency-cache must be default, none, or node-modules.');
   }
-  if (dependencyCache === 'default') {
+  if (dependencyCache === 'none' && lookupOnly !== 'false') {
+    throw new Error('lookup-only requires dependency caching.');
+  }
+  if (dependencyCache !== 'node-modules') {
     if (cacheMode !== 'auto') throw new Error('cache-mode requires dependency-cache: node-modules.');
     return;
   }

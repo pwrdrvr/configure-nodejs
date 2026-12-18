@@ -665,3 +665,19 @@ test('executed warm install failure drops the seed marker; other failures leave 
     assert.ok(fs.existsSync(path.join(root, 'pnpm-store')), 'only the marker is removed');
   }
 });
+
+test('none skips dependency transfers even with cacheable paths but keeps setup and Corepack', () => {
+  const inputs = { 'dependency-cache': 'none', 'cache-mode': 'auto', 'lookup-only': 'false' };
+  const steps = {
+    'resolve-cache-paths': { nodeVersionIsFloating: 'false' },
+    'resolve-package-manager': { needsCorepack: 'true' },
+    'persistent-store': { enabled: 'false', warm: 'false' },
+    'detect-cache-paths': { exists: 'true' },
+  };
+  for (const id of ['cache-dependencies', 'detect-cache-paths', 'save-dependencies', 'confirm-completed-save']) {
+    assert.equal(condition(id, inputs, steps), false, id);
+  }
+  for (const id of ['setup-node', 'resolve-corepack-cache', 'prepare-package-manager']) {
+    assert.equal(condition(id, inputs, steps), true, id);
+  }
+});
